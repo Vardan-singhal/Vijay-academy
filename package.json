@@ -1,0 +1,30 @@
+{
+  "name": "vijay-academy-nextjs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "verify:http": "node scripts/verify-http.mjs"
+  },
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "dependencies": {
+    "next": "16.5.0",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "gsap": "^3.15.1",
+    "@gsap/react": "^2.1.2",
+    "lucide-react": "^1.87.0"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2",
+    "jsdom": "31.0.1",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.14"
+  }
+}
