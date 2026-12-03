@@ -101,12 +101,11 @@ export default function Header() {
           <Link
             href={ROUTES.home}
             className="brand"
-            aria-label="Prof. Dilpreet Walia's Vijay Academy, home page"
+            aria-label="Vijay Academy, home page"
             onClick={closeMenu}
           >
             <BrandMark />
             <span className="brand-text">
-              <small>Prof. Dilpreet Walia&apos;s</small>
               <strong>VIJAY ACADEMY</strong>
             </span>
           </Link>

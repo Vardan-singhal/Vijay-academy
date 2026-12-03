@@ -1,6 +1,6 @@
 /**
  * ==========================================================================
- * Prof. Dilpreet Walia's Vijay Academy — Structured content data
+ * Vijay Academy — Structured content data
  * ==========================================================================
  * Source of truth for academy information, courses, results and faculty.
  * Keep this file as the single place to update content, and connect these
@@ -11,7 +11,7 @@
 /* ---------- Academy & contact ---------- */
 
 export const ACADEMY = {
-  name: "Prof. Dilpreet Walia's Vijay Academy",
+  name: "Vijay Academy",
   shortName: 'Vijay Academy',
   founder: 'Prof. Dilpreet Walia',
   city: 'Hoshiarpur',
@@ -38,7 +38,7 @@ export const ACADEMY = {
     { label: 'Sunday', value: 'Weekly Test & Doubt Session' },
   ],
   mapsQuery:
-    "Prof. Dilpreet Walia's Vijay Academy, 1st Floor, Ram Complex, Above Dr. Lal Path Labs, Near Civil Hospital, Tulsi Nagar, Kamalpur, Hoshiarpur, Punjab 146001",
+    "Vijay Academy, 1st Floor, Ram Complex, Above Dr. Lal Path Labs, Near Civil Hospital, Tulsi Nagar, Kamalpur, Hoshiarpur, Punjab 146001",
 };
 
 /** Builds a WhatsApp click-to-chat link with a prefilled message. */
@@ -84,7 +84,7 @@ export const PAGE_META = {
   home: {
     title: null,
     description:
-      "Prof. Dilpreet Walia's Vijay Academy, Hoshiarpur, Punjab: result-oriented coaching for Classes 9th–12th (Medical, Non-Medical & Commerce), NEET-UG, JEE Main & Advanced and NDA written exam. Admissions open for 2026–27.",
+      "Vijay Academy, Hoshiarpur, Punjab: result-oriented coaching for Classes 9th–12th (Medical, Non-Medical & Commerce), NEET-UG, JEE Main & Advanced and NDA written exam. Admissions open for 2026–27.",
   },
   about: {
     title: 'About Academy',
