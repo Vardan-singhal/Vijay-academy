@@ -100,7 +100,8 @@ describe('admissions', () => {
     await user.selectOptions(screen.getByLabelText(/Select Class/), COURSE_OPTIONS[0]);
     await user.click(screen.getByRole('button', { name: /Submit Admission Enquiry/ }));
     expect(screen.getByRole('status').textContent).toContain('Thank you, Aarav Sharma.');
-    expect(screen.getByRole('status').textContent).toContain('has not yet been sent');
+    expect(screen.getByRole('status').textContent).toContain('has been sent to vijayacademy7@gmail.com');
+    expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({ type: 'admission', name: 'Aarav Sharma', phone: '9872975579', course: COURSE_OPTIONS[0] });
     expect(screen.getByRole('status').textContent).toContain('+91 9872975579');
     await user.click(screen.getByRole('button', { name: 'Submit another enquiry' }));
     expect(screen.getByLabelText(/Student Full Name/).value).toBe('');
@@ -112,6 +113,19 @@ describe('admissions', () => {
     render(<AdmissionEnquiry />);
     expect(screen.getByLabelText(/Select Class/).value).toBe(course.enquiry[0].option);
     expect(screen.getByLabelText(/Message \/ Specific Query/).value).toContain(course.title);
+  });
+  it('retains an admission enquiry and never confirms success when email delivery fails', async () => {
+    fetch.mockResolvedValueOnce({ ok: false, json: async () => ({ error: 'We could not send your message right now.' }) });
+    render(<AdmissionEnquiry />);
+    fireEvent.change(screen.getByLabelText(/Student Full Name/), { target: { value: 'Aarav Sharma' } });
+    fireEvent.change(screen.getByLabelText(/Parent \/ Student Mobile/), { target: { value: '9872975579' } });
+    fireEvent.change(screen.getByLabelText(/Select Class/), { target: { value: COURSE_OPTIONS[0] } });
+    fireEvent.click(screen.getByRole('button', { name: /Submit Admission Enquiry/ }));
+    expect((await screen.findByRole('alert')).textContent).toContain('could not send');
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByLabelText(/Student Full Name/).value).toBe('Aarav Sharma');
+    expect(screen.getByLabelText(/Select Class/).value).toBe(COURSE_OPTIONS[0]);
+    expect(screen.getByRole('button', { name: /Submit Admission Enquiry/ }).disabled).toBe(false);
   });
   it('ignores unknown course and source values', () => {
     window.history.replaceState(null, '', '/admissions?course=invalid&from=invalid');

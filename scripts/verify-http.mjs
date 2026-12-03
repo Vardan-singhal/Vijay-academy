@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { readFile } from 'node:fs/promises';
-import { COURSES, FACULTY, RESULTS, ROUTES, PAGE_META } from '../data/siteData.js';
+import { ACADEMY, COURSES, FACULTY, RESULTS, ROUTES, PAGE_META, mapEmbedLink } from '../data/siteData.js';
 
 const base = process.env.TEST_BASE_URL || 'http://localhost:3000';
 const origin = process.env.SITE_URL?.replace(/\/$/, '');
@@ -40,6 +40,12 @@ for (const [id, route] of Object.entries(ROUTES)) {
     if (href.startsWith('/')) assert.ok(Object.values(ROUTES).includes(href.split(/[?#]/)[0]), `unexpected internal route: ${href}`);
   }
   if (id === 'faculty') for (const member of FACULTY) assert.ok(document.querySelector('main').textContent.includes(member.name));
+  if (id === 'contact') {
+    assert.equal(document.querySelector('.contact-map iframe')?.getAttribute('src'), mapEmbedLink);
+    assert.ok(document.querySelector('form[aria-labelledby="contact-form-title"]'));
+    for (const name of ['name', 'email', 'phone', 'message']) assert.ok(document.querySelector(`[name="${name}"]`));
+    assert.ok(document.querySelector('main').textContent.includes(ACADEMY.address.full));
+  }
   console.log(`PASS SSR ${route}`);
 }
 for (const course of COURSES) {
@@ -65,4 +71,18 @@ const robots = await (await get('/robots.txt')).text();
 assert.ok(robots.includes('Allow: /'));
 const sitemap = await (await get('/sitemap.xml')).text();
 assert.equal((sitemap.match(/<loc>/g) || []).length, origin ? 7 : 0);
-console.log(`PASS: ${checked} HTTP responses, all routes, query SSR, local assets, metadata, sitemap, robots and 404.`);
+await get('/api/enquiries', 405);
+// Invalid requests exercise production validation without sending any email,
+// including after real SMTP credentials have been configured.
+for (const body of [
+  { type: 'contact', name: '', email: 'invalid', message: '' },
+  { type: 'admission', name: 'Website check', phone: '9872975579', course: 'Unknown course' },
+]) {
+  const response = await fetch(new URL('/api/enquiries', base), {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+  assert.equal(response.status, 400);
+  assert.ok((await response.json()).fields);
+  checked++;
+}
+console.log(`PASS: ${checked} HTTP responses, all routes, query SSR, assets, metadata, sitemap, robots, 404 and email API validation.`);

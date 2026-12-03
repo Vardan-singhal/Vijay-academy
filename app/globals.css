@@ -3459,6 +3459,37 @@ select.field-control {
   }
 }
 
+.contact-message-grid {
+  display: grid;
+  gap: clamp(28px, 4vw, 56px);
+  align-items: start;
+}
+
+.contact-message-grid > * {
+  min-width: 0;
+}
+
+.contact-map {
+  display: grid;
+  gap: 24px;
+}
+
+.contact-map .h2 {
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+}
+
+.contact-map iframe {
+  display: block;
+  width: 100%;
+  height: clamp(300px, 36vw, 420px);
+  border: 0;
+  border-radius: 16px;
+}
+
+.contact-map .btn {
+  justify-self: start;
+}
+
 .contact-main .section-head {
   margin-bottom: 40px;
 }
@@ -3705,7 +3736,7 @@ select.field-control {
 .fab-whatsapp {
   position: fixed;
   right: 20px;
-  bottom: 20px;
+  bottom: calc(100px + env(safe-area-inset-bottom, 0px));
   z-index: 90;
   display: inline-flex;
   align-items: center;

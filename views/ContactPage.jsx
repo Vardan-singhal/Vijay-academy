@@ -1,6 +1,7 @@
 import { MessageCircle, Phone } from 'lucide-react';
 import PageHero from '../components/PageHero';
 import Contact from '../components/Contact';
+import ContactMessage from '../components/ContactMessage';
 import CtaBand from '../components/CtaBand';
 import { telLink, whatsappLink } from '../data/siteData';
 
@@ -21,6 +22,7 @@ export default function ContactPage() {
         </a>
       </PageHero>
       <Contact />
+      <ContactMessage />
       <CtaBand />
     </>
   );

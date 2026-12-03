@@ -22,7 +22,7 @@ describe('source preservation', () => {
     expect(FACULTY).toHaveLength(6);
     expect(COURSES.every(c => c.enquiry.every(e => COURSE_OPTIONS.includes(e.option)))).toBe(true);
   });
-  it('preserves all original CSS except the two font family bindings', () => {
+  it('preserves the approved global stylesheet', () => {
     const actual = readFileSync('app/globals.css', 'utf8').replace('var(--font-manrope), ', '').replace('var(--font-inter), ', '');
     expect(hash(actual)).toBe(originalIntegrity.css);
   });

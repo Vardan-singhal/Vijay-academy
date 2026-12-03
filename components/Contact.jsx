@@ -1,10 +1,11 @@
-import { ArrowRight, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
-import { ACADEMY, directionsLink, mailLink, telLink, whatsappLink } from '../data/siteData';
+import { Mail, MessageCircle, Phone } from 'lucide-react';
+import { ACADEMY, mailLink, telLink, whatsappLink } from '../data/siteData';
+import ContactForm from './ContactForm';
 
-/** Phone, WhatsApp, office hours and the campus address (Contact page). */
+/** Direct contact details and the message form (Contact page). */
 export default function Contact() {
   return (
-    <section className="section section--ivory" aria-label="Contact details and campus address">
+    <section className="section section--ivory" aria-label="Contact details and message form">
       <div className="container contact-grid">
         <div className="contact-main">
           <p className="eyebrow reveal">Direct helpline</p>
@@ -42,29 +43,7 @@ export default function Contact() {
           </div>
         </div>
 
-        <div className="campus-card reveal">
-          <span className="campus-pin">
-            <MapPin size={28} strokeWidth={1.8} aria-hidden="true" />
-          </span>
-
-          <div>
-            <p className="eyebrow eyebrow--light">Campus location</p>
-            <h2 className="campus-title">Prof. Dilpreet Walia&apos;s Vijay Academy</h2>
-          </div>
-
-          <address className="campus-address">
-            {ACADEMY.address.lines.map((line) => (
-              <span key={line}>{line}</span>
-            ))}
-          </address>
-
-          <div className="campus-actions">
-            <a href={directionsLink} target="_blank" rel="noopener noreferrer" className="btn btn--lime btn--block">
-              Get directions <ArrowRight size={18} aria-hidden="true" />
-            </a>
-            <p>Directions open in Google Maps and search for the academy&apos;s address.</p>
-          </div>
-        </div>
+        <ContactForm />
       </div>
     </section>
   );

@@ -7,6 +7,12 @@ function canonicalMarkup(html, normalizeURLs = true) {
   // Contact updates are explicitly approved after migration; retain the original
   // baseline for all other page content and structure.
   const document = new JSDOM(`<main>${html.replaceAll('+91 98729-75579', '+91 9872975579')}</main>`).window.document;
+  // The new map/form section is an approved addition, checked separately.
+  document.querySelector('.contact-message')?.remove();
+  document.querySelector('.campus-card')?.remove();
+  document.querySelector('.contact-grid > .enquire-form-card')?.remove();
+  document.querySelector('#enquiry-form .form-note')?.remove();
+  for (const form of document.querySelectorAll('form[aria-busy]')) form.removeAttribute('aria-busy');
   for (const email of document.querySelectorAll('a[href^="mailto:"]')) {
     const addedRow = email.closest('.contact-whatsapp, .aside-item');
     (addedRow ?? email).remove();

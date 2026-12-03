@@ -5,6 +5,7 @@ import { useQueryParams } from '../lib/useQueryParams';
 import { AlertCircle, ArrowRight, Check, Clock, Info, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { ACADEMY, COURSES, COURSE_OPTIONS, mailLink, telLink, whatsappLink } from '../data/siteData';
 import { normalisePhone, validateEnquiry } from '../lib/validation';
+import { submitEnquiry } from '../lib/submitEnquiry';
 
 const EMPTY_FORM = { name: '', phone: '', course: '', message: '' };
 
@@ -25,6 +26,9 @@ export default function AdmissionEnquiry() {
   const [errors, setErrors] = useState({});
   const [attempted, setAttempted] = useState(false);
   const [submitted, setSubmitted] = useState(null);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState('');
+  const submitting = useRef(false);
 
   const nameRef = useRef(null);
   const phoneRef = useRef(null);
@@ -50,8 +54,9 @@ export default function AdmissionEnquiry() {
     if (attempted) setErrors(validateEnquiry(next));
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    if (submitting.current) return;
     const found = validateEnquiry(form);
     setAttempted(true);
     setErrors(found);
@@ -69,7 +74,23 @@ export default function AdmissionEnquiry() {
       return;
     }
 
-    setSubmitted({ name: form.name.trim(), course: form.course, phone: form.phone });
+    submitting.current = true;
+    setSending(true);
+    setSendError('');
+    try {
+      await submitEnquiry('admission', form);
+      setSubmitted({ name: form.name.trim(), course: form.course, phone: form.phone });
+    } catch (error) {
+      setSendError(error.message);
+      if (error.fields) {
+        setErrors(error.fields);
+        const refs = { name: nameRef, phone: phoneRef, course: courseRef };
+        window.setTimeout(() => refs[Object.keys(error.fields)[0]]?.current?.focus(), 0);
+      }
+    } finally {
+      submitting.current = false;
+      setSending(false);
+    }
   };
 
   const resetForm = () => {
@@ -77,6 +98,7 @@ export default function AdmissionEnquiry() {
     setErrors({});
     setAttempted(false);
     setSubmitted(null);
+    setSendError('');
   };
 
   return (
@@ -153,13 +175,11 @@ export default function AdmissionEnquiry() {
                 </span>
                 <h2 className="success-title">Thank you, {submitted.name}.</h2>
                 <p>
-                  Your enquiry for <strong>{submitted.course}</strong> has been checked successfully for the mobile
+                  Your enquiry for <strong>{submitted.course}</strong> has been emailed to the academy for the mobile
                   number <strong>+91 {submitted.phone}</strong>.
                 </p>
                 <p>
-                  This is a frontend-only preview, so the enquiry has not yet been sent to the academy or saved. For
-                  an immediate response, please call or WhatsApp the academy on{' '}
-                  <strong>{ACADEMY.phoneDisplay}</strong>.
+                  The enquiry has been sent to <strong>{ACADEMY.email}</strong>. The academy can contact you on the mobile number provided.
                 </p>
                 <div className="success-actions">
                   <a href={telLink} className="btn btn--primary">
@@ -190,7 +210,7 @@ export default function AdmissionEnquiry() {
                   </p>
                 )}
 
-                <form className="form" onSubmit={handleSubmit} noValidate>
+                <form className="form" onSubmit={handleSubmit} aria-busy={sending} noValidate>
                   <div className="form-grid">
                     <div className="field">
                       <label htmlFor="student-name" className="field-label">
@@ -203,6 +223,7 @@ export default function AdmissionEnquiry() {
                         id="student-name"
                         ref={nameRef}
                         className="field-control"
+                        disabled={sending}
                         type="text"
                         name="name"
                         autoComplete="name"
@@ -237,6 +258,7 @@ export default function AdmissionEnquiry() {
                           id="phone-number"
                           ref={phoneRef}
                           className="field-control"
+                        disabled={sending}
                           type="tel"
                           inputMode="numeric"
                           name="phone"
@@ -273,6 +295,7 @@ export default function AdmissionEnquiry() {
                         id="course"
                         ref={courseRef}
                         className="field-control"
+                        disabled={sending}
                         name="course"
                         value={form.course}
                         required
@@ -303,6 +326,7 @@ export default function AdmissionEnquiry() {
                       <textarea
                         id="student-message"
                         className="field-control"
+                        disabled={sending}
                         name="message"
                         rows={4}
                         maxLength={600}
@@ -313,13 +337,13 @@ export default function AdmissionEnquiry() {
                     </div>
                   </div>
 
+                  {sendError && <p className="field-error" role="alert">{sendError} <a href={mailLink}>Email the academy</a></p>}
                   <div className="form-foot">
                     <p className="form-note">
-                      Fields marked <span className="req">*</span> are required. This form currently checks your
-                      details on this page only; it is not yet connected to a submission service.
+                      Fields marked <span className="req">*</span> are required. Your enquiry will be emailed directly to {ACADEMY.email}.
                     </p>
-                    <button type="submit" className="btn btn--primary">
-                      Submit Admission Enquiry <ArrowRight size={18} aria-hidden="true" />
+                    <button type="submit" className="btn btn--primary" disabled={sending}>
+                      {sending ? 'Sending…' : 'Submit Admission Enquiry'} <ArrowRight size={18} aria-hidden="true" />
                     </button>
                   </div>
                 </form>

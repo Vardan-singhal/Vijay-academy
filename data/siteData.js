@@ -19,11 +19,13 @@ export const ACADEMY = {
   address: {
     lines: [
       '1st Floor, Ram Complex',
-      'Above Dr. Lal Path Lab',
+      'Above Dr. Lal Path Labs',
       'Near Civil Hospital',
-      'Hoshiarpur, Punjab',
+      'Tulsi Nagar, Kamalpur',
+      'Hoshiarpur, Punjab 146001',
     ],
-    full: '1st Floor, Ram Complex, Above Dr. Lal Path Lab, Near Civil Hospital, Hoshiarpur, Punjab',
+    full: '1st Floor, Ram Complex, Above Dr. Lal Path Labs, Near Civil Hospital, Tulsi Nagar, Kamalpur, Hoshiarpur, Punjab 146001',
+    postalCode: '146001',
   },
   phoneDisplay: '+91 9872975579',
   phoneTel: '+919872975579',
@@ -36,7 +38,7 @@ export const ACADEMY = {
     { label: 'Sunday', value: 'Weekly Test & Doubt Session' },
   ],
   mapsQuery:
-    "Prof. Dilpreet Walia's Vijay Academy, 1st Floor, Ram Complex, Above Dr. Lal Path Lab, Near Civil Hospital, Hoshiarpur, Punjab",
+    "Prof. Dilpreet Walia's Vijay Academy, 1st Floor, Ram Complex, Above Dr. Lal Path Labs, Near Civil Hospital, Tulsi Nagar, Kamalpur, Hoshiarpur, Punjab 146001",
 };
 
 /** Builds a WhatsApp click-to-chat link with a prefilled message. */
@@ -49,6 +51,8 @@ export const mailLink = `mailto:${ACADEMY.email}`;
 export const directionsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
   ACADEMY.mapsQuery,
 )}`;
+
+export const mapEmbedLink = `https://maps.google.com/maps?q=${encodeURIComponent(ACADEMY.mapsQuery)}&z=16&output=embed`;
 
 /* ---------- Navigation ---------- */
 
@@ -110,7 +114,7 @@ export const PAGE_META = {
   contact: {
     title: 'Contact & Campus',
     description:
-      `Contact Vijay Academy: 1st Floor, Ram Complex, Above Dr. Lal Path Lab, Near Civil Hospital, Hoshiarpur, Punjab. Phone ${ACADEMY.phoneDisplay}. Email: ${ACADEMY.email}. Office and batch hours.`,
+      `Contact Vijay Academy: ${ACADEMY.address.full}. Phone ${ACADEMY.phoneDisplay}. Email: ${ACADEMY.email}. Office and batch hours.`,
   },
   notFound: {
     title: 'Page not found',

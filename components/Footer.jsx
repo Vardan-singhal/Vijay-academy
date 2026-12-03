@@ -67,15 +67,17 @@ export default function Footer() {
           </div>
         </div>
 
-        <p className="footer-wordmark" aria-hidden="true">
-          VIJAY ACADEMY
-        </p>
-
         <div className="footer-bottom">
           <p>
             &copy; <CopyrightYear initialYear={currentYear} /> Prof. Dilpreet Walia&apos;s Vijay Academy, Hoshiarpur. All Rights Reserved.
           </p>
           <p>Hoshiarpur, Punjab</p>
+          <p>
+            Designed and Developed by{' '}
+            <a href="https://eklakshyasolutions.vercel.app/" target="_blank" rel="noopener noreferrer">
+              Eklakshya Solutions
+            </a>
+          </p>
         </div>
       </div>
     </footer>

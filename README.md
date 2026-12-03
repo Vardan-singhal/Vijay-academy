@@ -42,7 +42,31 @@ scripts/      Production HTTP verification
 
 Routes: /, /about, /programmes, /results, /faculty, /admissions, /contact. Legacy hash bookmarks redirect to the equivalent paths after hydration.
 
-The admission form remains frontend-only: it validates and displays confirmation without sending or storing enquiries. Its success message explains this. Integrate a real submission service in components/AdmissionEnquiry.jsx when needed.
+Both contact messages and admission enquiries submit to the server-side `POST /api/enquiries` endpoint. Nodemailer sends the full enquiry to `ACADEMY.email` (currently `vijayacademy7@gmail.com`), the same address displayed in the footer. Contact messages include Reply-To for the visitor; admission enquiries include the mobile callback number and selected course. Course-specific enquiry buttons use this same admission flow.
+
+The Contact page includes a responsive Google Maps embed using the complete campus address, including Tulsi Nagar, Kamalpur and PIN 146001. No Google API key is required for this embed. Both forms validate in the browser and on the server, prevent duplicate submissions while sending, preserve entries on failure, and show success only after the mail server accepts the academy recipient. Messages are emailed without being stored in a website database.
+
+## Gmail email delivery setup
+
+The private `.env` file has been created in the project root with these settings:
+
+```dotenv
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=vijayacademy7@gmail.com
+SMTP_FROM=vijayacademy7@gmail.com
+SMTP_PASS=
+```
+
+1. Enable 2-Step Verification on the sending Google account, then create a [Google App Password](https://support.google.com/accounts/answer/185833).
+2. Paste that app password after `SMTP_PASS=` in `.env`. Use an app password, not the normal Gmail account password. Spaces in Gmail's displayed app password are handled automatically.
+3. Restart the development or production server. On a hosting service, set the same SMTP variables in its private environment settings and restart/redeploy.
+4. Submit a contact message and an admission enquiry, then confirm both arrive in `vijayacademy7@gmail.com` (check Spam too).
+
+Until `SMTP_PASS` is configured, the endpoint returns a delivery error and the forms retain the message; they never claim it was sent. SMTP credentials are server-only, `.env` is ignored by version control, and no credential may use a `NEXT_PUBLIC_` prefix. SMTP rejection/configuration errors are not exposed to visitors. The endpoint checks field lengths and course options, bounds request size, rejects cross-site browser requests and applies a per-instance IP burst limit when hosting proxy IP headers are available.
+
+Tests mock SMTP acceptance/failure and do not send real emails. A live inbox delivery test is still required after configuring the app password.
 
 Approved WebP images are served without resizing or recompression. Inter and Manrope are self-hosted using next/font/local. The supplied illustrative images and faculty artwork remain unchanged.
 

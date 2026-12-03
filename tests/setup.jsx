@@ -15,6 +15,7 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace: vi.fn() }),
 }));
 vi.mock('@gsap/react', () => ({ useGSAP: vi.fn() }));
+vi.mock('server-only', () => ({}));
 vi.mock('../lib/motion', () => ({
   gsap: { from: vi.fn(), fromTo: vi.fn(), to: vi.fn(), timeline: vi.fn() },
   ScrollTrigger: { refresh: vi.fn() },
@@ -23,9 +24,10 @@ vi.mock('../lib/motion', () => ({
 }));
 
 beforeEach(() => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true }) }));
   window.history.replaceState(null, '', '/');
   window.matchMedia = vi.fn((media) => ({ matches: false, media, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   window.scrollTo = vi.fn();
   Element.prototype.scrollIntoView = vi.fn();
 });
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
