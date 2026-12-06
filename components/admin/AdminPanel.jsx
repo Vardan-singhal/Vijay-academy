@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import BrandMark from '../BrandMark';
 import {
   ArrowLeft,
   ArrowUpRight,
   Check,
   ChevronLeft,
   ChevronRight,
-  GraduationCap,
   ImagePlus,
   Inbox,
   LayoutDashboard,
@@ -319,9 +319,7 @@ export default function AdminPanel({
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <Link href="/" className="admin-brand">
-          <span className="admin-brand-mark">
-            <GraduationCap size={27} />
-          </span>
+          <BrandMark className="admin-brand-logo" />
           <span>
             <small>PROF. DILPREET WALIA’S</small>
             <strong>Vijay Academy</strong>
@@ -824,9 +822,7 @@ function Login({
     <main className="admin-login">
       <div className="admin-login-story">
         <Link href="/" className="admin-brand">
-          <span className="admin-brand-mark">
-            <GraduationCap size={29} />
-          </span>
+          <BrandMark className="admin-brand-logo" />
           <span>
             <small>PROF. DILPREET WALIA’S</small>
             <strong>Vijay Academy</strong>

@@ -22,6 +22,7 @@ export async function POST(request, { params }) {
     const { collection } = await params;
     const record = await saveContent(collection, await readBody(request));
     revalidatePath('/');
+    revalidatePath('/about');
     revalidatePath(`/${collection}`);
     return json({ record }, 201);
   } catch (error) {

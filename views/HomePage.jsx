@@ -15,13 +15,13 @@ import { MEDIA } from '../data/media';
 import { programmeLink } from '../lib/links';
 
 /** Introduction to the academy, leading to the About page. */
-function HomeAbout() {
+function HomeAbout({ director }) {
   const [lead] = ABOUT.paragraphs;
 
   return (
     <section className="section section--ivory" aria-labelledby="home-about-title">
       <div className="container about-grid">
-        <AboutVisual />
+        <AboutVisual director={director} />
 
         <div className="about-copy">
           <SectionHeader
@@ -224,7 +224,7 @@ export default function HomePage({ faculty = FACULTY, results = RESULTS } = {}) 
     <>
       <Hero />
       <StreamBand />
-      <HomeAbout />
+      <HomeAbout director={faculty.find(member => member.id === 'dilpreet-walia')} />
       <StatsBand />
       <HomeProgrammes />
       <HomeEnvironment />

@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import SectionHeader from './SectionHeader';
-import { ABOUT, ACADEMY } from '../data/siteData';
+import { ABOUT, ACADEMY, FACULTY } from '../data/siteData';
 import { MEDIA } from '../data/media';
 
 /** Emphasises the founder's name where it appears in a paragraph. */
@@ -16,27 +16,18 @@ export function withFounder(text) {
   );
 }
 
-/** Overlapping photographs with the founder note, shared by the Home and About pages. */
-export function AboutVisual() {
+/** Director portrait with the founder note, shared by the Home and About pages. */
+export function AboutVisual({ director = FACULTY.find(member => member.id === 'dilpreet-walia') } = {}) {
+  const portrait = director?.photo ? { ...MEDIA.aboutMentor, src: director.photo, alt: `Portrait of ${director.name}` } : MEDIA.aboutMentor;
   return (
     <div className="about-visual">
       <div className="about-img-main parallax reveal-mask">
         <Image
           className="parallax-img"
-          src={MEDIA.aboutStudy.src}
-          alt={MEDIA.aboutStudy.alt}
-          width={MEDIA.aboutStudy.width}
-          height={MEDIA.aboutStudy.height}
-          loading="lazy" sizes="(min-width: 1024px) 50vw, 100vw"
-        />
-      </div>
-
-      <div className="about-img-second reveal-mask">
-        <Image
-          src={MEDIA.aboutMentor.src}
-          alt={MEDIA.aboutMentor.alt}
-          width={MEDIA.aboutMentor.width}
-          height={MEDIA.aboutMentor.height}
+          src={portrait.src}
+          alt={portrait.alt}
+          width={portrait.width}
+          height={portrait.height}
           loading="lazy" sizes="(min-width: 1024px) 50vw, 100vw"
         />
       </div>
@@ -53,13 +44,13 @@ export function AboutVisual() {
 }
 
 /** The academy's story and teaching approach in full (About page). */
-export default function AboutAcademy() {
+export default function AboutAcademy({ director } = {}) {
   const [lead, ...paragraphs] = ABOUT.paragraphs;
 
   return (
     <section className="section section--ivory" aria-labelledby="approach-title">
       <div className="container about-grid">
-        <AboutVisual />
+        <AboutVisual director={director} />
 
         <div className="about-copy">
           <SectionHeader

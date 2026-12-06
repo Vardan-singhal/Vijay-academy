@@ -410,8 +410,8 @@ export const RESULT_STREAMS = [
 /* ---------- Faculty ---------- */
 
 /**
- * photo: set to an image path (e.g. '/images/faculty/dilpreet-walia.webp') once
- * an authorised portrait is supplied. While null, a branded placeholder is shown.
+ * The director's supplied portrait is used below. Other faculty retain branded
+ * placeholders until their authorised portraits are supplied.
  */
 export const FACULTY = [
   {
@@ -424,7 +424,7 @@ export const FACULTY = [
     initials: 'DW',
     tag: 'Founder & Head Mentor',
     glyph: 'founder',
-    photo: null,
+    photo: '/images/Profile.png',
     featured: true,
   },
   {

@@ -1,1 +1,19 @@
 .achiever-photo { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; display: block; margin-block: 8px; }
+
+.brand-mark--logo,
+.site-header .brand-mark--logo,
+.footer-brand .brand-mark--logo {
+  width: 56px;
+  height: 56px;
+  background: transparent;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.brand-mark--logo::after { display: none; }
+.brand-mark--logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.admin-brand .admin-brand-logo { width: 46px; height: 46px; }
+.about-img-main img { object-position: 50% 25%; }
+.portrait--founder img { object-position: 50% 25%; }
+@media (max-width: 600px) {
+  .site-header .brand-mark--logo { width: 44px; height: 44px; }
+}

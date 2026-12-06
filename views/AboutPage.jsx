@@ -5,7 +5,7 @@ import Infrastructure from '../components/Infrastructure';
 import CtaBand from '../components/CtaBand';
 import { MEDIA } from '../data/media';
 
-export default function AboutPage() {
+export default function AboutPage({ director } = {}) {
   return (
     <>
       <PageHero
@@ -15,7 +15,7 @@ export default function AboutPage() {
         lead="Small batches, PGT subject specialists and transparent progress reports for every learner, in Hoshiarpur, Punjab."
         image={MEDIA.classroom}
       />
-      <AboutAcademy />
+      <AboutAcademy director={director} />
       <StatsBand />
       <Infrastructure />
       <CtaBand />

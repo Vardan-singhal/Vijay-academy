@@ -24,10 +24,12 @@ vi.mock('../lib/motion', () => ({
 }));
 
 beforeEach(() => {
+  // Unit tests must never connect to the developer's configured SQL database.
+  vi.stubEnv('DB_HOST', '');
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true }) }));
   window.history.replaceState(null, '', '/');
   window.matchMedia = vi.fn((media) => ({ matches: false, media, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   window.scrollTo = vi.fn();
   Element.prototype.scrollIntoView = vi.fn();
 });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });

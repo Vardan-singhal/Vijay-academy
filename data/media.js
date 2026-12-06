@@ -2,19 +2,15 @@
  * ==========================================================================
  * Site imagery
  * ==========================================================================
- * IMPORTANT: every image below is an AI-generated, illustrative placeholder.
- * None of them shows the real Vijay Academy campus, its students or its staff.
- * Replace each file in public/images with authorised photography of the
- * academy (keeping the same file names and proportions) before launch, and
- * update the alt text to describe the real photographs.
- *
- * Original image files are served from public/images and optimised by Next.js
+ * Profile.png is the supplied portrait of Prof. Dilpreet Walia. The remaining
+ * scene images are illustrative placeholders, not real campus photographs.
+ * Local originals are served without recompression (images.unoptimized).
 
  * ==========================================================================
  */
 const hero = '/images/hero.webp';
 const aboutStudy = '/images/about-study.webp';
-const aboutMentor = '/images/about-mentor.webp';
+const aboutMentor = '/images/Profile.png';
 const classroom = '/images/smart-classroom.webp';
 const wingFoundation = '/images/wing-foundation.webp';
 const wingSenior = '/images/wing-senior.webp';
@@ -35,9 +31,9 @@ export const MEDIA = {
   },
   aboutMentor: {
     src: aboutMentor,
-    width: 900,
-    height: 600,
-    alt: "A teacher pointing to a line in a student's notebook during one-to-one doubt solving",
+    width: 511,
+    height: 645,
+    alt: 'Prof. Dilpreet Walia, Founder, Director and Head Mentor of Vijay Academy',
   },
   classroom: {
     src: classroom,
