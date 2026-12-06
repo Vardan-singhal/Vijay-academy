@@ -90,7 +90,7 @@ export default function Hero() {
         <div className="hero-bottom">
           <div className="hero-intro">
             <p className="hero-sub">
-              Vijay Academy in Hoshiarpur, Punjab offers focused coaching for{' '}
+              Prof. Dilpreet Walia&apos;s Vijay Academy in Hoshiarpur, Punjab offers focused coaching for{' '}
               <strong>Classes 9th–12th</strong> across <strong>Medical, Non-Medical and Commerce</strong> streams,
               with dedicated preparation for <strong>NEET, JEE and NDA</strong>.
             </p>

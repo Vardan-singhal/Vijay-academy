@@ -12,9 +12,10 @@ export default function Footer() {
       <div className="container">
         <div className="footer-grid">
           <div className="footer-brand">
-            <Link href={ROUTES.home} className="brand" aria-label="Vijay Academy, home page">
+            <Link href={ROUTES.home} className="brand" aria-label="Prof. Dilpreet Walia's Vijay Academy, home page">
               <BrandMark />
               <span className="brand-text">
+                <small>Prof. Dilpreet Walia&apos;s</small>
                 <strong>VIJAY ACADEMY</strong>
               </span>
             </Link>
@@ -68,7 +69,7 @@ export default function Footer() {
 
         <div className="footer-bottom">
           <p>
-            &copy; <CopyrightYear initialYear={currentYear} /> Vijay Academy, Hoshiarpur. All Rights Reserved.
+            &copy; <CopyrightYear initialYear={currentYear} /> Prof. Dilpreet Walia&apos;s Vijay Academy, Hoshiarpur. All Rights Reserved.
           </p>
           <p>Hoshiarpur, Punjab</p>
           <p>
