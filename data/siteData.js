@@ -34,7 +34,7 @@ export const ACADEMY = {
   whatsappMessage: 'Hello Vijay Academy, I would like to enquire about admissions.',
   session: '2026–27',
   hours: [
-    { label: 'Monday – Saturday', value: '8:00 AM – 7:30 PM' },
+    { label: 'Monday – Saturday', value: '8:00 AM – 6:30 PM' },
     { label: 'Sunday', value: 'Weekly Test & Doubt Session' },
   ],
   mapsQuery:
@@ -216,7 +216,7 @@ export const WINGS = [
     number: '01',
     name: 'Foundation Wing',
     range: 'Classes 9th & 10th',
-    summary: 'CBSE & PSEB Board Excellence in Science, Maths, English & SST.',
+    summary: 'CBSE, PSEB & ICSE Board Excellence in Science & English.',
   },
   {
     id: 'senior',
@@ -244,13 +244,13 @@ export const COURSES = [
     wing: 'foundation',
     classes: 'Classes 9th & 10th',
     title: 'Class 9th & 10th Board Excellence',
-    subjects: ['Mathematics', 'Science (Physics, Chemistry and Biology)', 'English', 'Social Studies'],
-    timings: '3:30 PM – 6:00 PM (Monday–Saturday)',
-    eligibility: 'Students studying in Class 9th or 10th (CBSE/PSEB)',
+    subjects: ['Science (Physics, Chemistry and Biology)', 'English'],
+    timings: '3:30 PM – 6:30 PM (Monday–Saturday)',
+    eligibility: 'Students studying in Class 9th or 10th (CBSE/PSEB/ICSE)',
     highlights: ['NCERT line-by-line mastery', 'Weekly subjective tests', 'NTSE/Olympiad foundation'],
     enquiry: [
-      { label: 'Enquire · Class 9th', option: 'Class 9th Foundation (CBSE / PSEB)' },
-      { label: 'Enquire · Class 10th', option: 'Class 10th Board Target Batch' },
+      { label: 'Enquire · Class 9th', option: 'Class 9th Foundation (CBSE / PSEB / ICSE)' },
+      { label: 'Enquire · Class 10th', option: 'Class 10th Board Target Batch (CBSE / PSEB / ICSE)' },
     ],
   },
   {
@@ -259,12 +259,12 @@ export const COURSES = [
     classes: 'Classes 11th & 12th',
     title: 'Science (Medical & Non-Medical)',
     subjects: ['Physics', 'Chemistry', 'Biology (PCB)', 'Mathematics (PCM)', 'English'],
-    timings: '3:00 PM – 6:30 PM (Morning batches available)',
+    timings: '8:00 AM – 6:30 PM',
     eligibility: 'Class 10th passed students',
     highlights: ['Board numericals', 'Practical lab concepts', 'Step-by-step derivation practice'],
     enquiry: [
-      { label: 'Enquire · Medical (PCB)', option: 'Class 11th / 12th Medical (PCB)' },
-      { label: 'Enquire · Non-Medical (PCM)', option: 'Class 11th / 12th Non-Medical (PCM)' },
+      { label: 'Enquire · Medical (PCB + NEET)', option: 'Class 11th / 12th Medical (PCB + NEET)' },
+      { label: 'Enquire · Non-Medical (PCM + JEE + NDA)', option: 'Class 11th / 12th Non-Medical (PCM + JEE + NDA)' },
     ],
   },
   {
@@ -273,9 +273,9 @@ export const COURSES = [
     classes: 'Classes 11th & 12th',
     title: 'Commerce Stream',
     subjects: ['Accountancy', 'Economics', 'Business Studies', 'Applied Mathematics'],
-    timings: '3:30 PM – 6:00 PM (Monday–Saturday)',
+    timings: '8:00 AM – 6:30 PM',
     eligibility: 'Class 10th passed students',
-    highlights: ['Balance sheet case studies', 'CBSE sample paper drills', 'CUET foundation'],
+    highlights: ['Balance sheet case studies', 'CBSE, PSEB & ICSE sample paper drills', 'CUET foundation'],
     enquiry: [{ label: 'Enquire About This Batch', option: 'Class 11th / 12th Commerce' }],
   },
   {
@@ -284,7 +284,7 @@ export const COURSES = [
     classes: 'NEET-UG',
     title: 'NEET-UG Target & Integrated Batch',
     subjects: ['NCERT Biology (Botany and Zoology)', 'Physics', 'Chemistry'],
-    timings: '4:00 PM – 7:30 PM / Droppers Morning Batch',
+    timings: '8:00 AM – 6:30 PM',
     eligibility: 'Class 11th, 12th appearing or 12th passed (Medical)',
     highlights: ['720-marks NTA pattern OMR mock tests', 'Assertion-reason practice', 'Speed drills'],
     enquiry: [{ label: 'Enquire About This Batch', option: 'NEET-UG Target / Dropper Batch' }],
@@ -295,10 +295,10 @@ export const COURSES = [
     classes: 'JEE Main & Advanced',
     title: 'JEE Main & Advanced',
     subjects: ['Advanced Physics', 'Organic, Inorganic and Physical Chemistry', 'Calculus and Algebra'],
-    timings: '4:00 PM – 7:30 PM (Monday–Saturday)',
+    timings: '8:00 AM – 6:30 PM',
     eligibility: 'Class 11th, 12th appearing or 12th passed (Non-Medical)',
     highlights: ['Multi-concept problem solving', 'Previous Year Questions archives', 'CBT test analysis'],
-    enquiry: [{ label: 'Enquire About This Batch', option: 'JEE Main & Advanced Batch' }],
+    enquiry: [{ label: 'Enquire About This Batch', option: 'JEE Main & Advanced / Dropper Batch' }],
   },
   {
     id: 'nda-written',
@@ -306,7 +306,7 @@ export const COURSES = [
     classes: 'Defence Services',
     title: 'NDA Written Exam Coaching',
     subjects: ['NDA Mathematics', 'General Ability Test', 'English', 'General Knowledge', 'Science'],
-    timings: '4:30 PM – 7:00 PM (Special weekend tests)',
+    timings: '8:00 AM – 6:30 PM',
     eligibility: 'Class 11th/12th students and defence aspirants',
     highlights: ['Shortcut mathematical tricks', 'Current affairs capsules', 'SSB orientation'],
     enquiry: [{ label: 'Enquire About This Batch', option: 'NDA Written Exam Preparation' }],
@@ -497,13 +497,13 @@ export const FACULTY = [
 /* ---------- Admission enquiry ---------- */
 
 export const COURSE_OPTIONS = [
-  'Class 9th Foundation (CBSE / PSEB)',
-  'Class 10th Board Target Batch',
-  'Class 11th / 12th Medical (PCB)',
-  'Class 11th / 12th Non-Medical (PCM)',
+  'Class 9th Foundation (CBSE / PSEB / ICSE)',
+  'Class 10th Board Target Batch (CBSE / PSEB / ICSE)',
+  'Class 11th / 12th Medical (PCB + NEET)',
+  'Class 11th / 12th Non-Medical (PCM + JEE + NDA)',
   'Class 11th / 12th Commerce',
   'NEET-UG Target / Dropper Batch',
-  'JEE Main & Advanced Batch',
+  'JEE Main & Advanced / Dropper Batch',
   'NDA Written Exam Preparation',
 ];
 
