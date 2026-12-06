@@ -12,7 +12,7 @@ const origin = siteOrigin();
 export const metadata = {
   ...pageMetadata('home'),
   ...(origin ? { metadataBase: new URL(origin) } : {}),
-  icons: { icon: '/icon.svg' },
+  icons: { icon: { url: '/icon.svg?v=academy-logo', type: 'image/svg+xml', sizes: 'any' } },
 };
 export const viewport = { themeColor: '#123B3A' };
 
