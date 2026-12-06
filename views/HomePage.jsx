@@ -140,8 +140,8 @@ function HomeEnvironment() {
 }
 
 /** The three highest-ranked results, leading to the full Results page. */
-function HomeResults() {
-  const [topper, ...podium] = rankResults(RESULTS).slice(0, 3);
+function HomeResults({ records }) {
+  const [topper, ...podium] = rankResults(records).slice(0, 3);
 
   return (
     <section className="section section--teal grain results" aria-labelledby="home-results-title">
@@ -163,13 +163,13 @@ function HomeResults() {
 
         <div className="results-meta">
           <span>
-            Top {podium.length + 1} of {RESULTS.length} published results
+            Top {topper ? podium.length + 1 : 0} of {records.length} published results
           </span>
           <span>Ranked by score, highest first</span>
         </div>
 
         <div className="reveal">
-          <TopperCard record={topper} />
+          {topper ? <TopperCard record={topper} /> : <p>No results have been published yet.</p>}
           <ol className="podium" start={2}>
             {podium.map((record, index) => (
               <PodiumCard key={record.id} record={record} rank={index + 2} />
@@ -182,7 +182,7 @@ function HomeResults() {
 }
 
 /** The founder and teaching team at a glance, leading to the Faculty page. */
-function HomeFaculty() {
+function HomeFaculty({ records }) {
   return (
     <section className="section section--ivory" aria-labelledby="home-faculty-title">
       <div className="container">
@@ -204,7 +204,7 @@ function HomeFaculty() {
         </div>
 
         <ul className="faculty-strip reveal-group">
-          {FACULTY.map((member) => (
+          {records.map((member) => (
             <li key={member.id}>
               <Link href={ROUTES.faculty} className="faculty-chip">
                 <Portrait member={member} />
@@ -219,7 +219,7 @@ function HomeFaculty() {
   );
 }
 
-export default function HomePage() {
+export default function HomePage({ faculty = FACULTY, results = RESULTS } = {}) {
   return (
     <>
       <Hero />
@@ -228,8 +228,8 @@ export default function HomePage() {
       <StatsBand />
       <HomeProgrammes />
       <HomeEnvironment />
-      <HomeResults />
-      <HomeFaculty />
+      <HomeResults records={results} />
+      <HomeFaculty records={faculty} />
       <CtaBand />
     </>
   );

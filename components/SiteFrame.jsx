@@ -8,7 +8,12 @@ import FloatingWhatsApp from './FloatingWhatsApp';
 import { setupReveals } from '../lib/reveals';
 
 /** Client behaviour surrounds server-rendered page and footer slots. */
-export default function SiteFrame({ children, footer }) {
+export default function SiteFrame(props) {
+  const pathname = usePathname();
+  return pathname === '/admin' || pathname.startsWith('/admin/') ? props.children : <PublicSiteFrame {...props} />;
+}
+
+function PublicSiteFrame({ children, footer }) {
   const pathname = usePathname();
   const router = useRouter();
   const rootRef = useRef(null);

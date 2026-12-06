@@ -1,4 +1,9 @@
 import { Check, Medal } from 'lucide-react';
+import Image from 'next/image';
+
+export function ResultPhoto({ record }) {
+  return record.photo ? <Image className="achiever-photo" src={record.photo} alt={`Portrait of ${record.name}`} width={96} height={96} loading="lazy" /> : null;
+}
 
 const pad = (value) => String(value).padStart(2, '0');
 
@@ -57,11 +62,13 @@ export function TopperCard({ record }) {
       </span>
       <div className="topper-main">
         <div className="topper-head">
+          <ResultPhoto record={record} />
           <MedalMark />
           <div>
             <span className="topper-tag">Highest-ranked result</span>
             <p className="topper-stream">
               {record.stream} · {record.year}
+              {record.course && <span> · {record.course}</span>}
             </p>
           </div>
         </div>
@@ -92,6 +99,8 @@ export function PodiumCard({ record, rank }) {
         </span>
       </div>
       <h3 className="podium-name">{record.name}</h3>
+      <ResultPhoto record={record} />
+      {record.course && <p>{record.course}</p>}
       <p className="podium-score">
         <Score text={record.scoreDisplay} />
       </p>

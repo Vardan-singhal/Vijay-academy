@@ -7,7 +7,7 @@ import { Search } from 'lucide-react';
 import { RESULTS, RESULT_STREAMS, RESULT_YEARS } from '../data/siteData';
 import { gsap, prefersReducedMotion } from '../lib/motion';
 
-import { rankResults, Score, TopperCard, PodiumCard } from './ResultCards';
+import { rankResults, Score, TopperCard, PodiumCard, ResultPhoto } from './ResultCards';
 
 const pad = (value) => String(value).padStart(2, '0');
 
@@ -15,14 +15,20 @@ const pad = (value) => String(value).padStart(2, '0');
  * Filterable leaderboard of every published result. The chosen year and stream are
  * kept in the page address (?year=…&stream=…) so a filtered view can be shared.
  */
-export default function ResultsBoard() {
+export default function ResultsBoard({ records = RESULTS } = {}) {
   const [params, setParams] = useQueryParams();
   const listRef = useRef(null);
+  const years = useMemo(() => [RESULT_YEARS[0], ...[...new Set(records.map(record => record.year))].sort().reverse().map(value => ({ value, label: `Session ${value}` }))], [records]);
+  const streams = useMemo(() => {
+    const values = new Set(records.map(record => record.stream));
+    const known = RESULT_STREAMS.filter(option => option.value === 'all' || values.has(option.value));
+    return [...known, ...[...values].filter(value => !RESULT_STREAMS.some(option => option.value === value)).map(value => ({ value, label: value }))];
+  }, [records]);
 
   const yearParam = params.get('year');
   const streamParam = params.get('stream');
-  const year = RESULT_YEARS.some((option) => option.value === yearParam) ? yearParam : 'all';
-  const stream = RESULT_STREAMS.some((option) => option.value === streamParam) ? streamParam : 'all';
+  const year = years.some((option) => option.value === yearParam) ? yearParam : 'all';
+  const stream = streams.some((option) => option.value === streamParam) ? streamParam : 'all';
 
   const setFilters = (change) => {
     const next = { year, stream, ...change };
@@ -36,11 +42,11 @@ export default function ResultsBoard() {
   const items = useMemo(
     () =>
       rankResults(
-        RESULTS.filter(
+        records.filter(
           (record) => (year === 'all' || record.year === year) && (stream === 'all' || record.stream === stream),
         ),
       ),
-    [year, stream],
+    [year, stream, records],
   );
 
   const [topper, ...rest] = items;
@@ -67,7 +73,7 @@ export default function ResultsBoard() {
           <span className="filter-label" id="filter-year-label">
             Academic year
           </span>
-          {RESULT_YEARS.map((option) => (
+          {years.map((option) => (
             <button
               key={option.value}
               type="button"
@@ -84,7 +90,7 @@ export default function ResultsBoard() {
           <span className="filter-label" id="filter-stream-label">
             Stream / exam
           </span>
-          {RESULT_STREAMS.map((option) => (
+          {streams.map((option) => (
             <button
               key={option.value}
               type="button"
@@ -100,7 +106,7 @@ export default function ResultsBoard() {
 
       <div className="results-meta" aria-live="polite">
         <span>
-          Showing {items.length} of {RESULTS.length} records
+          Showing {items.length} of {records.length} records
         </span>
         <span>Ranked by score, highest first</span>
       </div>
@@ -136,8 +142,10 @@ export default function ResultsBoard() {
                     </span>
                     <div>
                       <h3 className="rank-name">{record.name}</h3>
+                      <ResultPhoto record={record} />
                       <p className="rank-meta">
                         {record.stream} · {record.year}
+                        {record.course && <span> · {record.course}</span>}
                       </p>
                     </div>
                     <ul className="rank-achv">

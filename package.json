@@ -7,6 +7,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "db:setup": "node scripts/setup-database.mjs",
+    "verify:admin": "node scripts/verify-admin.mjs",
     "test": "vitest run",
     "verify:http": "node scripts/verify-http.mjs"
   },
@@ -17,11 +19,13 @@
     "@gsap/react": "^2.1.2",
     "gsap": "^3.15.1",
     "lucide-react": "^1.87.0",
+    "mysql2": "^3.26.1",
     "next": "16.5.0",
     "nodemailer": "^10.6.3",
     "react": "19.2.6",
     "react-dom": "19.2.6",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@testing-library/react": "16.3.3",

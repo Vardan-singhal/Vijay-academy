@@ -177,17 +177,18 @@ export function Portrait({ member, className = '' }) {
 }
 
 /** Founder spotlight followed by the full teaching team (Faculty page). */
-export default function Faculty() {
-  const [founder, ...team] = FACULTY;
+export default function Faculty({ records = FACULTY } = {}) {
+  const founder = records.find(member => member.featured);
+  const team = records.filter(member => member.id !== founder?.id);
 
   return (
     <section className="section section--ivory" aria-label="Faculty profiles">
       <div className="container">
-        <article className="founder" aria-labelledby="founder-name">
+        {founder && <article className="founder" aria-labelledby="founder-name">
           <Portrait member={founder} className="reveal-mask" />
 
           <div className="founder-body reveal">
-            <p className="eyebrow">Founder · Director · Head Mentor</p>
+            <p className="eyebrow">{founder.role.replaceAll(', ', ' · ').replaceAll(' & ', ' · ')}</p>
             <h2 className="founder-name" id="founder-name">
               {founder.name}
             </h2>
@@ -213,7 +214,7 @@ export default function Faculty() {
               mentorship, conceptual clarity and consistent accountability for every learner.
             </p>
           </div>
-        </article>
+        </article>}
 
         <SectionHeader id="team-title" index="02" eyebrow="Faculty team" title="Subject specialists for every stream." />
 

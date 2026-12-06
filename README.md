@@ -25,7 +25,7 @@ npm run build
 npm start
 ```
 
-Deploy this folder as the project root on a Next.js-compatible Node host or Vercel. Configure SITE_URL before building. Use npm run build and npm start as the build/start commands. Request-rendered programme, result and admission pages require a Node server; static export is not configured.
+Deploy this folder as the project root on a Next.js-compatible Node host or Vercel. Configure SITE_URL before building. Use npm run build and npm start as the build/start commands. Home, faculty, programmes, results, admissions, and admin use request rendering. API routes require Node execution; static export is not configured.
 
 ## Structure
 
@@ -44,7 +44,7 @@ Routes: /, /about, /programmes, /results, /faculty, /admissions, /contact. Legac
 
 Both contact messages and admission enquiries submit to the server-side `POST /api/enquiries` endpoint. Nodemailer sends the full enquiry to `ACADEMY.email` (currently `vijayacademy7@gmail.com`), the same address displayed in the footer. Contact messages include Reply-To for the visitor; admission enquiries include the mobile callback number and selected course. Course-specific enquiry buttons use this same admission flow.
 
-The Contact page includes a responsive Google Maps embed using the complete campus address, including Tulsi Nagar, Kamalpur and PIN 146001. No Google API key is required for this embed. Both forms validate in the browser and on the server, prevent duplicate submissions while sending, preserve entries on failure, and show success only after the mail server accepts the academy recipient. Messages are emailed without being stored in a website database.
+The Contact page includes a responsive Google Maps embed using the complete campus address, including Tulsi Nagar, Kamalpur and PIN 146001. Both forms validate in the browser and on the server and prevent duplicate clicks while sending. With SQL configured, submissions are saved to the admin inbox before email delivery is attempted. If SMTP fails, the enquiry remains in the inbox and the visitor receives a saved confirmation. Without SQL configuration, the existing email-only flow remains available and requires SMTP acceptance before success.
 
 ## Gmail email delivery setup
 
@@ -64,7 +64,7 @@ SMTP_PASS=
 3. Restart the development or production server. On a hosting service, set the same SMTP variables in its private environment settings and restart/redeploy.
 4. Submit a contact message and an admission enquiry, then confirm both arrive in `vijayacademy7@gmail.com` (check Spam too).
 
-Until `SMTP_PASS` is configured, the endpoint returns a delivery error and the forms retain the message; they never claim it was sent. SMTP credentials are server-only, `.env` is ignored by version control, and no credential may use a `NEXT_PUBLIC_` prefix. SMTP rejection/configuration errors are not exposed to visitors. The endpoint checks field lengths and course options, bounds request size, rejects cross-site browser requests and applies a per-instance IP burst limit when hosting proxy IP headers are available.
+Until `SMTP_PASS` is configured, email delivery fails. If SQL is configured and the enquiry was saved, the forms confirm receipt in the academy inbox without claiming email delivery; otherwise they retain the message and show a delivery error. SMTP credentials are server-only, `.env` is ignored by version control, and no credential may use a `NEXT_PUBLIC_` prefix. SMTP rejection/configuration errors are not exposed to visitors. The endpoint checks field lengths and course options, bounds request size, rejects cross-site browser requests and applies a per-instance IP burst limit when hosting proxy IP headers are available.
 
 Tests mock SMTP acceptance/failure and do not send real emails. A live inbox delivery test is still required after configuring the app password.
 
@@ -82,4 +82,31 @@ npm run verify:http
 
 For another port, set `$env:TEST_BASE_URL = 'http://localhost:3001'` before the HTTP check. When checking a production-domain build, also set SITE_URL to the origin used when building.
 
-Regression fixtures retain original rendered markup and content/stylesheet/image checksums. Tests no longer require the original React/Vite application. jsdom tests mock navigation, image and animation integrations; they do not replace browser visual, hydration, viewport or animation checks. Browser checks remain unverified because no browser was available during the audit.
+Regression fixtures retain original rendered markup and content/stylesheet/image checksums. Tests no longer require the original React/Vite application. jsdom tests mock navigation, image and animation integrations; they do not replace browser visual, hydration, viewport or animation checks.
+
+## Admin setup (MySQL)
+
+The owner workspace is at **`/admin`**. It has Faculty, Results & achievers, Enquiry inbox, and Settings sections. There is no public registration endpoint.
+
+1. Create an empty **MySQL 8+** or **MariaDB 10.11+** database and a database user. Use a dedicated database for this website. The setup account needs permission to create the tables in `database/schema.sql`.
+2. Fill the private `.env` settings: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD`. For a remote SQL provider requiring TLS, set `DB_SSL=true` and supply its trusted CA through `DB_SSL_CA` if needed. Do not disable certificate verification. The app uses a bounded five-connection pool.
+3. Set `ADMIN_EMAIL` to your owner login email and `ADMIN_PASSWORD` to a unique **12–128 character** admin password. This is independent of your Gmail/SMTP password. These settings initialize the account only; remove the bootstrap password from the environment after successful setup.
+4. Run `npm run db:setup` from the project root. It creates tables, hashes the initial password with scrypt, and imports the existing six faculty and eight results. Repeating setup preserves an existing owner/password/content and does not resurrect deleted records. `.env.local` takes precedence over `.env`; existing shell values take precedence over both. Keep secrets out of Git.
+5. Start or restart the Next.js app and visit `/admin`. For production, set `SITE_URL` to the exact HTTPS origin, build, and serve over HTTPS. The login cookie is HttpOnly, SameSite Strict, and Secure in production. Sessions expire after eight hours.
+6. In **Settings**, supply the current password and choose a new password. Every existing session is revoked; sign in with the new password. Changing `ADMIN_PASSWORD` in the environment or rerunning setup does not override an existing password. For a lost password, use an authorized database administrator to replace the account hash using `hashPassword` from `lib/server/password.mjs` and delete that owner's sessions; there is no public password-reset backdoor.
+
+Faculty editing includes names, roles, subjects, qualifications, experience, initials, image labels, subject illustrations, display order, pictures, and a single spotlight selection. Results editing includes students, years, streams/exams, courses, exact display scores, normalized ranking scores, achievements, pictures, and display order. Lower display order comes first for faculty; results rank by numeric score. For marks such as `675 / 720`, use `93.75` as the comparable ranking score. New result years/streams become public filters automatically. Deleting all records is supported.
+
+Uploaded JPEG/PNG/WebP pictures are limited to 2 MiB and 16 megapixels, decoded and re-encoded as WebP with metadata removed, and stored in the SQL `academy_media` table. No public filesystem uploads directory is needed. Database backups must include media blobs. Old/unreferenced pictures are retained so replacing a record does not break an existing public image URL; storage usage should be monitored and unreferenced media can be removed by an authorized database operator after checking content references.
+
+Home, Faculty, and Results read the SQL content on each server request; successful edits also invalidate the affected public paths. Previously open pages show changes when refreshed or revisited; this is not a WebSocket/live broadcast system. Before SQL is configured, these pages show the original data. Once SQL settings are configured, connection/schema failures surface as errors rather than silently showing deleted seed records. Configure and initialize the database before enabling its settings in production.
+
+The inbox stores both contact and admission enquiries, supports search, pagination, and New/Read/Contacted/Archived statuses, and shows SMTP delivery state. SQL storage happens first; a database failure prevents a success confirmation. SMTP failure after storage leaves the enquiry accessible and is recorded as failed. A process interruption may leave email status pending; pending means delivery is unconfirmed. Email is not retried automatically. Existing inbox data cannot be reconstructed from old emails automatically.
+
+Admin endpoints validate their session on the server. Mutations also require an exact same-origin request. Login/password/image rate limits are stored in SQL and shared across instances. Host proxies must overwrite forwarded client-IP headers. The original public form IP limiter remains per instance. Provision platform-level abuse protection as appropriate. SQL-backed content means a durable database and database backups are now production requirements; a separate backend server or VPS is not required solely for this module.
+
+Public endpoints: `POST /api/enquiries`, `GET /api/media/[id]`. Protected endpoints: `/api/admin/content/faculty`, `/api/admin/content/results` (GET/POST), corresponding `[id]` routes (PATCH/DELETE), `/api/admin/enquiries` (GET), `/api/admin/enquiries/[id]` (PATCH), `/api/admin/media` (POST), and `/api/admin/password` (POST). `/api/admin/login` is public but rate limited; logout revokes the session. The media GET route deliberately serves public faculty/achiever images only.
+
+### Admin integration verification
+
+`npm test` includes owner-session/authorization, input-validation, SQL enquiry-failure behavior, public-content, and admin-interface checks. `npm run verify:admin` exercises real HTTP/SQL CRUD, uploads, public updates, password rotation, inbox statuses, and logout. It is restricted to a **local disposable database/server**, never production: set `ADMIN_TEST_DISPOSABLE_DATABASE=true`, `ADMIN_TEST_EMAIL`, `ADMIN_TEST_PASSWORD`, and `TEST_BASE_URL` to that test instance. Start the test server with a deliberately unavailable SMTP transport (for example, loopback host and closed port with dummy nonempty credentials), since the check submits a test enquiry. It temporarily changes the test owner's password and restores it. Use a separate test database; test enquiries and unreferenced test images remain there. Browser visual verification is separate from these HTTP/jsdom tests.

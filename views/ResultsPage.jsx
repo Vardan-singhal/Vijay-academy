@@ -2,7 +2,7 @@ import PageHero from '../components/PageHero';
 import ResultsBoard from '../components/ResultsBoard';
 import CtaBand from '../components/CtaBand';
 
-export default function ResultsPage() {
+export default function ResultsPage({ results } = {}) {
   return (
     <>
       <PageHero
@@ -20,7 +20,7 @@ export default function ResultsPage() {
           <h2 className="sr-only" id="results-list-title">
             Ranked results
           </h2>
-          <ResultsBoard />
+          <ResultsBoard records={results} />
         </div>
       </section>
 

@@ -78,8 +78,8 @@ export default function AdmissionEnquiry() {
     setSending(true);
     setSendError('');
     try {
-      await submitEnquiry('admission', form);
-      setSubmitted({ name: form.name.trim(), course: form.course, phone: form.phone });
+      const receipt = await submitEnquiry('admission', form);
+      setSubmitted({ name: form.name.trim(), course: form.course, phone: form.phone, emailSent: receipt.emailSent });
     } catch (error) {
       setSendError(error.message);
       if (error.fields) {
@@ -175,11 +175,11 @@ export default function AdmissionEnquiry() {
                 </span>
                 <h2 className="success-title">Thank you, {submitted.name}.</h2>
                 <p>
-                  Your enquiry for <strong>{submitted.course}</strong> has been emailed to the academy for the mobile
+                  Your enquiry for <strong>{submitted.course}</strong> has been {submitted.emailSent === false ? 'received by' : 'emailed to'} the academy for the mobile
                   number <strong>+91 {submitted.phone}</strong>.
                 </p>
                 <p>
-                  The enquiry has been sent to <strong>{ACADEMY.email}</strong>. The academy can contact you on the mobile number provided.
+                  {submitted.emailSent === false ? 'Your enquiry is saved in the academy inbox.' : <>The enquiry has been sent to <strong>{ACADEMY.email}</strong>.</>} The academy can contact you on the mobile number provided.
                 </p>
                 <div className="success-actions">
                   <a href={telLink} className="btn btn--primary">

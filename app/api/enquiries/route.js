@@ -2,6 +2,8 @@ import { COURSE_OPTIONS } from '../../../data/siteData';
 import { validateContact } from '../../../lib/contact';
 import { validateEnquiry } from '../../../lib/validation';
 import { sendEnquiryEmail } from '../../../lib/server/mail';
+import { databaseConfigured } from '../../../database/connection.mjs';
+import { storeEnquiry, setEmailStatus } from '../../../lib/server/enquiries';
 
 export const runtime = 'nodejs';
 const MAX_BYTES = 16 * 1024;
@@ -77,12 +79,28 @@ export async function POST(request) {
   if (Object.keys(errors).length) return respond({ error: 'Please check the highlighted fields.', fields: errors }, 400);
   if (!allowAttempt(request)) return respond({ error: 'Too many messages. Please wait a few minutes before trying again.' }, 429);
 
+  let savedId;
+  if (databaseConfigured()) {
+    try { savedId = await storeEnquiry(input.type, fields); }
+    catch {
+      console.error('Enquiry storage failed.');
+      return respond({ error: 'We could not save your enquiry right now. Please try again or contact the academy directly.' }, 503);
+    }
+  }
   try {
     await sendEnquiryEmail(input.type, fields);
+    if (savedId) {
+      try { await setEmailStatus(savedId, 'sent'); } catch { console.error('Enquiry email status update failed.'); }
+      return respond({ ok: true, saved: true, emailSent: true }, 200);
+    }
     return respond({ ok: true }, 200);
   } catch (error) {
     // Log no credentials or submitted personal information.
     console.error('Enquiry email delivery failed:', error.code || 'SMTP_ERROR');
+    if (savedId) {
+      try { await setEmailStatus(savedId, 'failed'); } catch { console.error('Enquiry email status update failed.'); }
+      return respond({ ok: true, saved: true, emailSent: false }, 200);
+    }
     return respond({ error: 'We could not send your message right now. Please try again or email the academy directly.' }, 503);
   }
 }

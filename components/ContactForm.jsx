@@ -44,8 +44,8 @@ export default function ContactForm() {
     setSending(true);
     setSendError('');
     try {
-      await submitEnquiry('contact', form);
-      setSubmitted(true);
+      const receipt = await submitEnquiry('contact', form);
+      setSubmitted(receipt);
     } catch (error) {
       setSendError(error.message);
       if (error.fields) {
@@ -72,7 +72,7 @@ export default function ContactForm() {
         <div className="form-success" role="status" aria-live="polite">
           <span className="success-badge"><Check size={30} aria-hidden="true" /></span>
           <h2 className="success-title">Thank you for contacting us.</h2>
-          <p>Your message has been emailed to {ACADEMY.email}. The academy can reply using the email address you provided.</p>
+          <p>{submitted.emailSent === false ? 'Your message has been received in the academy inbox. The academy can reply using the email address you provided.' : `Your message has been emailed to ${ACADEMY.email}. The academy can reply using the email address you provided.`}</p>
           <div className="success-actions">
             <button className="btn btn--ghost" type="button" onClick={reset}>Write another message</button>
           </div>

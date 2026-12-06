@@ -1,0 +1,52 @@
+-- MySQL 8+ / MariaDB 10.11+. Run through npm run db:setup.
+-- Existing records and passwords are never overwritten by setup.
+CREATE TABLE IF NOT EXISTS academy_admins (
+  id INT PRIMARY KEY,
+  email VARCHAR(254) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS academy_sessions (
+  token_hash CHAR(64) PRIMARY KEY,
+  admin_id INT NOT NULL,
+  expires_at BIGINT NOT NULL,
+  INDEX (expires_at),
+  FOREIGN KEY (admin_id) REFERENCES academy_admins(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS academy_faculty (
+  id VARCHAR(64) PRIMARY KEY,
+  data JSON NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS academy_results (
+  id VARCHAR(64) PRIMARY KEY,
+  data JSON NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS academy_media (
+  id CHAR(36) PRIMARY KEY,
+  data MEDIUMBLOB NOT NULL,
+  content_type VARCHAR(40) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS academy_enquiries (
+  id CHAR(36) PRIMARY KEY,
+  type VARCHAR(20) NOT NULL,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(254) NOT NULL DEFAULT '',
+  phone VARCHAR(20) NOT NULL DEFAULT '',
+  course VARCHAR(150) NOT NULL DEFAULT '',
+  message TEXT NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'new',
+  email_status VARCHAR(20) NOT NULL DEFAULT 'pending',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX (created_at), INDEX (status)
+);
+CREATE TABLE IF NOT EXISTS academy_rate_limits (
+  bucket CHAR(64) PRIMARY KEY,
+  attempts INT NOT NULL,
+  resets_at BIGINT NOT NULL,
+  INDEX (resets_at)
+);
