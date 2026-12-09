@@ -102,6 +102,22 @@ describe('owner administration screens', () => {
       fetch.mock.calls.some(([url]) => url === '/api/admin/password'),
     ).toBe(false);
   });
+  it('updates the admin email from settings and prompts for a new sign-in', async () => {
+    render(<AdminPanel configured initialAdmin={{ email: 'owner@example.test' }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    expect(screen.getByLabelText('Current email').value).toBe('owner@example.test');
+    fireEvent.change(screen.getByLabelText('New email'), { target: { value: 'new@example.test' } });
+    fireEvent.change(screen.getByLabelText('Password to confirm email change'), {
+      target: { value: 'Existing owner password!' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Update email' }));
+    expect(await screen.findByRole('heading', { name: 'Sign in to your academy' })).toBeTruthy();
+    const update = fetch.mock.calls.find(([url]) => url === '/api/admin/email');
+    expect(JSON.parse(update[1].body)).toEqual({
+      newEmail: 'new@example.test', currentPassword: 'Existing owner password!',
+    });
+    expect(screen.getByText('Email updated. Please sign in with your new email and existing password.')).toBeTruthy();
+  });
   it('signs out and removes private content from the workspace', async () => {
     render(
       <AdminPanel configured initialAdmin={{ email: 'owner@example.test' }} />,

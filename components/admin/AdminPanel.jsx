@@ -428,15 +428,27 @@ export default function AdminPanel({
             </div>
           )}
           {section === 'settings' ? (
-            <PasswordSettings
-              onChanged={() => {
-                setAdmin(null);
-                setNotice(
-                  'Password updated. Please sign in with your new password.',
-                );
-              }}
-              onError={reportError}
-            />
+            <>
+              <EmailSettings
+                email={admin.email}
+                onChanged={() => {
+                  setAdmin(null);
+                  setNotice(
+                    'Email updated. Please sign in with your new email and existing password.',
+                  );
+                }}
+                onError={reportError}
+              />
+              <PasswordSettings
+                onChanged={() => {
+                  setAdmin(null);
+                  setNotice(
+                    'Password updated. Please sign in with your new password.',
+                  );
+                }}
+                onError={reportError}
+              />
+            </>
           ) : (
             <section className="admin-card">
               <div className="admin-card-heading">
@@ -1227,6 +1239,78 @@ function RecordEditor({ section, record, onClose, onSaved, onSessionExpired }) {
         </div>
       </form>
     </Modal>
+  );
+}
+
+function EmailSettings({ email, onChanged, onError }) {
+  const [newEmail, setNewEmail] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  async function submit(event) {
+    event.preventDefault();
+    setError('');
+    setBusy(true);
+    try {
+      await api('/api/admin/email', {
+        method: 'POST',
+        body: JSON.stringify({ newEmail, currentPassword }),
+      });
+      onChanged();
+    } catch (failure) {
+      setError(failure.message);
+      if (failure.status === 401) onError(failure);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="admin-card admin-settings">
+      <div className="admin-card-heading">
+        <div>
+          <h2>Change your email</h2>
+          <p>Update the email address you use to sign in.</p>
+        </div>
+        <ShieldCheck size={27} />
+      </div>
+      <form onSubmit={submit}>
+        {error && (
+          <div className="admin-alert admin-alert-error" role="alert">
+            {error}
+          </div>
+        )}
+        <Field label="Current email">
+          <input type="email" value={email} readOnly autoComplete="off" />
+        </Field>
+        <Field label="New email">
+          <input
+            type="email"
+            required
+            maxLength={254}
+            autoComplete="email"
+            value={newEmail}
+            onChange={(event) => setNewEmail(event.target.value)}
+          />
+        </Field>
+        <Field label="Password to confirm email change">
+          <input
+            type="password"
+            required
+            maxLength={128}
+            autoComplete="current-password"
+            value={currentPassword}
+            onChange={(event) => setCurrentPassword(event.target.value)}
+          />
+        </Field>
+        <p className="admin-settings-note">
+          Changing your email signs out every active admin session. Sign in again
+          with your new email and existing password.
+        </p>
+        <button className="admin-btn" disabled={busy}>
+          {busy ? 'Updating...' : 'Update email'}
+        </button>
+      </form>
+    </section>
   );
 }
 

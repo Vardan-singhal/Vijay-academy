@@ -938,6 +938,9 @@
 .admin-settings {
   max-width: 650px;
 }
+.admin-settings + .admin-settings {
+  margin-top: 24px;
+}
 .admin-settings > form {
   padding: 0 27px 28px;
 }
