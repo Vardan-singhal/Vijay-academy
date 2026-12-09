@@ -155,8 +155,8 @@ export const ABOUT = {
 };
 
 export const STATS = [
-  { value: 15, suffix: '+', label: 'Years Academic Legacy' },
-  { value: 98, suffix: '%+', label: 'Highest Board Score' },
+  { value: 10, suffix: '+', label: 'Years Academic Legacy' },
+  { value: 96, suffix: '%+', label: 'Highest Board Score' },
   { value: 100, suffix: '%', label: 'Doubt Resolution' },
 ];
 
@@ -420,7 +420,7 @@ export const FACULTY = [
     role: 'Founder, Director & Head Mentor',
     subject: 'Academic Mentorship & Core Sciences',
     qualification: 'M.Sc., B.Ed. – Senior Academician',
-    experience: '15+ Years Teaching & Mentoring Experience',
+    experience: '10+ Years Teaching & Mentoring Experience',
     initials: 'DW',
     tag: 'Founder & Head Mentor',
     glyph: 'founder',

@@ -1272,7 +1272,7 @@ strong {
 .about-note {
   position: absolute;
   left: 0;
-  bottom: 20%;
+  bottom: calc(20% + 34px);
   z-index: 2;
   display: grid;
   gap: 4px;
@@ -1297,7 +1297,7 @@ strong {
 @media (min-width: 700px) {
   .about-note {
     left: -20px;
-    top: 12%;
+    top: calc(12% - 34px);
     bottom: auto;
     max-width: 250px;
     padding: 22px 24px;
