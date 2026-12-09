@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, Menu, MessageCircle, Phone, X } from 'lucide-react';
 import BrandMark from './BrandMark';
+import SocialLinks from './SocialLinks';
 import { ACADEMY, NAV_ITEMS, ROUTES, telLink, whatsappLink } from '../data/siteData';
 
 const DESKTOP_NAV_QUERY = '(min-width: 1300px)';
@@ -142,6 +143,7 @@ export default function Header() {
           </nav>
 
           <div className="header-actions">
+            <SocialLinks className="header-socials" />
             <Link
               href={ROUTES.admissions}
               className="btn header-cta"
@@ -211,6 +213,7 @@ export default function Header() {
               <MessageCircle size={18} aria-hidden="true" /> WhatsApp
             </a>
           </div>
+          <SocialLinks tabIndex={menuOpen ? 0 : -1} onClick={closeMenu} />
           <address>{ACADEMY.address.full}</address>
         </div>
       </div>

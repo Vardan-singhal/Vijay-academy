@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import BrandMark from './BrandMark';
 import CopyrightYear from './CopyrightYear';
+import SocialLinks from './SocialLinks';
 import { ACADEMY, FOOTER_WINGS, NAV_ITEMS, ROUTES, mailLink, telLink } from '../data/siteData';
 import { programmeLink } from '../lib/links';
 
@@ -24,6 +25,7 @@ export default function Footer() {
               NEET, JEE &amp; NDA entrance examinations.
             </p>
             <p className="footer-tag">Smart Classes • Biometric Attendance • CCTV Secured Campus</p>
+            <SocialLinks />
           </div>
 
           <nav className="footer-col" aria-label="Footer quick links">

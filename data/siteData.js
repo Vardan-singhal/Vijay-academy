@@ -48,6 +48,11 @@ export const whatsappLink = (message = ACADEMY.whatsappMessage) =>
 export const telLink = `tel:${ACADEMY.phoneTel}`;
 export const mailLink = `mailto:${ACADEMY.email}`;
 
+export const SOCIAL_LINKS = [
+  { name: 'Facebook', href: 'https://www.facebook.com/share/19hLxLinHk/' },
+  { name: 'Instagram', href: 'https://www.instagram.com/vijay_academy2016?gwpx=YnJnNHFmbjJpczkx' },
+];
+
 export const directionsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
   ACADEMY.mapsQuery,
 )}`;
