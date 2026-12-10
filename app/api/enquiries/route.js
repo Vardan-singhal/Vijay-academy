@@ -73,6 +73,10 @@ export async function POST(request) {
     if (typeof value !== 'string' || value.length > limit) errors[key] = 'Please check this field and its length.';
     fields[key] = typeof value === 'string' ? value.trim() : '';
   }
+  if (!contact) {
+    fields.privacyConsent = input.privacyConsent === true;
+    fields.adultDeclaration = input.adultDeclaration === true;
+  }
   Object.assign(errors, contact ? validateContact(fields) : validateEnquiry(fields));
   if (/[\r\n]/.test(fields.name)) errors.name = 'Please enter your name on one line.';
   if (!contact && !COURSE_OPTIONS.includes(fields.course)) errors.course = 'Please select a published class or course.';

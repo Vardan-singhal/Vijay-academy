@@ -2,10 +2,13 @@ import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import { readFile } from 'node:fs/promises';
 import { ACADEMY, COURSES, FACULTY, RESULTS, ROUTES, PAGE_META, mapEmbedLink } from '../data/siteData.js';
+import { LEGAL_META, LEGAL_ROUTES } from '../data/legalPages.js';
 
 const base = process.env.TEST_BASE_URL || 'http://localhost:3000';
 const origin = process.env.SITE_URL?.replace(/\/$/, '');
 const assetUrls = new Set();
+const allRoutes = { ...ROUTES, ...LEGAL_ROUTES };
+const allMeta = { ...PAGE_META, ...LEGAL_META };
 let checked = 0;
 async function get(route, status = 200) {
   const response = await fetch(new URL(route, base));
@@ -13,13 +16,13 @@ async function get(route, status = 200) {
   checked++;
   return response;
 }
-for (const [id, route] of Object.entries(ROUTES)) {
+for (const [id, route] of Object.entries(allRoutes)) {
   const response = await get(route);
   const html = await response.text();
   const document = new JSDOM(html).window.document;
   assert.equal(document.documentElement.lang, 'en-IN');
   assert.equal(document.querySelectorAll('h1').length, 1, `${route}: one h1`);
-  assert.equal(document.querySelector('meta[name="description"]').content, PAGE_META[id].description);
+  assert.equal(document.querySelector('meta[name="description"]').content, allMeta[id].description);
   assert.ok(document.querySelector('main')?.textContent.length > 100);
   assert.equal(JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@type'], 'EducationalOrganization');
   if (origin) assert.equal(document.querySelector('link[rel="canonical"]').href, new URL(route, origin).href);
@@ -37,7 +40,13 @@ for (const [id, route] of Object.entries(ROUTES)) {
   for (const anchor of document.querySelectorAll('a[href]')) {
     const href = anchor.getAttribute('href');
     assert.ok(!href.startsWith('/#/'), 'old hash router URL in new links');
-    if (href.startsWith('/')) assert.ok(Object.values(ROUTES).includes(href.split(/[?#]/)[0]), `unexpected internal route: ${href}`);
+    if (href.startsWith('/')) assert.ok(Object.values(allRoutes).includes(href.split(/[?#]/)[0]), `unexpected internal route: ${href}`);
+  }
+  for (const route of Object.values(LEGAL_ROUTES)) assert.equal(document.querySelectorAll(`footer a[href="${route}"]`).length, 1);
+  if (id in LEGAL_ROUTES) {
+    assert.equal(document.title, `${LEGAL_META[id].title} | Vijay Academy`);
+    assert.equal(document.querySelector('meta[name="robots"]').content, 'index, follow');
+    for (const link of document.querySelectorAll('.legal-toc a')) assert.ok(document.querySelector(link.getAttribute('href')));
   }
   if (id === 'faculty') for (const member of FACULTY) assert.ok(document.querySelector('main').textContent.includes(member.name));
   if (id === 'contact') {
@@ -70,7 +79,8 @@ assert.ok([...missing.querySelectorAll('meta[name="robots"]')].some(meta => meta
 const robots = await (await get('/robots.txt')).text();
 assert.ok(robots.includes('Allow: /'));
 const sitemap = await (await get('/sitemap.xml')).text();
-assert.equal((sitemap.match(/<loc>/g) || []).length, origin ? 7 : 0);
+assert.equal((sitemap.match(/<loc>/g) || []).length, origin ? Object.keys(allRoutes).length : 0);
+if (origin) for (const route of Object.values(LEGAL_ROUTES)) assert.ok(sitemap.includes(`${origin}${route}`));
 await get('/api/enquiries', 405);
 // Invalid requests exercise production validation without sending any email,
 // including after real SMTP credentials have been configured.

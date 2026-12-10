@@ -33,8 +33,8 @@ describe('phone and form validation', () => {
     it(`normalises ${input}`, () => expect(normalisePhone(input)).toBe(expected));
   }
   it('accepts a valid form and rejects blank names and invalid phone numbers', () => {
-    expect(validateEnquiry({ name: 'Aarav', phone: '9872975579', course: COURSE_OPTIONS[0] })).toEqual({});
-    expect(Object.keys(validateEnquiry())).toEqual(['name', 'phone', 'course']);
+    expect(validateEnquiry({ name: 'Aarav', phone: '9872975579', course: COURSE_OPTIONS[0], privacyConsent: true, adultDeclaration: true })).toEqual({});
+    expect(Object.keys(validateEnquiry())).toEqual(['name', 'phone', 'course', 'privacyConsent', 'adultDeclaration']);
     expect(validateEnquiry({ name: ' ', phone: '5123456789' })).toHaveProperty('phone');
   });
 });
@@ -53,7 +53,7 @@ describe('SEO origin configuration', () => {
   it('uses the configured origin consistently', () => {
     process.env.SITE_URL = 'https://academy.example';
     expect(pageMetadata('about', '/about').alternates.canonical).toBe('https://academy.example/about');
-    expect(sitemap()).toHaveLength(7);
+    expect(sitemap()).toHaveLength(9);
     expect(robots().sitemap).toBe('https://academy.example/sitemap.xml');
     expect(academySchema().url).toBe('https://academy.example');
   });

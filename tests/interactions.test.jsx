@@ -84,13 +84,13 @@ describe('admissions', () => {
   it('validates required fields and focuses the first invalid field', () => {
     render(<AdmissionEnquiry />);
     fireEvent.click(screen.getByRole('button', { name: /Submit Admission Enquiry/ }));
-    expect(screen.getAllByRole('alert')).toHaveLength(3);
+    expect(screen.getAllByRole('alert')).toHaveLength(5);
     expect(document.activeElement.id).toBe('student-name');
     fireEvent.change(screen.getByLabelText(/Student Full Name/), { target: { value: 'Aarav Sharma' } });
     fireEvent.change(screen.getByLabelText(/Parent \/ Student Mobile/), { target: { value: '5123456789' } });
     fireEvent.click(screen.getByRole('button', { name: /Submit Admission Enquiry/ }));
     expect(document.activeElement.id).toBe('phone-number');
-    expect(screen.getAllByRole('alert')).toHaveLength(2);
+    expect(screen.getAllByRole('alert')).toHaveLength(4);
   });
   it('normalises the mobile, confirms honestly, and resets', async () => {
     const user = userEvent.setup();
@@ -98,6 +98,7 @@ describe('admissions', () => {
     await user.type(screen.getByLabelText(/Student Full Name/), 'Aarav Sharma');
     fireEvent.change(screen.getByLabelText(/Parent \/ Student Mobile/), { target: { value: '+91 98729 75579' } });
     await user.selectOptions(screen.getByLabelText(/Select Class/), COURSE_OPTIONS[0]);
+    for (const checkbox of screen.getAllByRole('checkbox')) await user.click(checkbox);
     await user.click(screen.getByRole('button', { name: /Submit Admission Enquiry/ }));
     expect(screen.getByRole('status').textContent).toContain('Thank you, Aarav Sharma.');
     expect(screen.getByRole('status').textContent).toContain('has been sent to vijayacademy7@gmail.com');
@@ -106,6 +107,7 @@ describe('admissions', () => {
     await user.click(screen.getByRole('button', { name: 'Submit another enquiry' }));
     expect(screen.getByLabelText(/Student Full Name/).value).toBe('');
     expect(screen.getByLabelText(/Select Class/).value).toBe('');
+    expect(screen.getAllByRole('checkbox').every(input => !input.checked)).toBe(true);
   });
   it('preselects a linked course and prefills its message', () => {
     const course = COURSES[3];
@@ -120,6 +122,7 @@ describe('admissions', () => {
     fireEvent.change(screen.getByLabelText(/Student Full Name/), { target: { value: 'Aarav Sharma' } });
     fireEvent.change(screen.getByLabelText(/Parent \/ Student Mobile/), { target: { value: '9872975579' } });
     fireEvent.change(screen.getByLabelText(/Select Class/), { target: { value: COURSE_OPTIONS[0] } });
+    for (const checkbox of screen.getAllByRole('checkbox')) fireEvent.click(checkbox);
     fireEvent.click(screen.getByRole('button', { name: /Submit Admission Enquiry/ }));
     expect((await screen.findByRole('alert')).textContent).toContain('could not send');
     expect(screen.queryByRole('status')).toBeNull();

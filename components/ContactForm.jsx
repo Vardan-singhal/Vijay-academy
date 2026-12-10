@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import Link from 'next/link';
 import { AlertCircle, ArrowRight, Check } from 'lucide-react';
 import { ACADEMY, mailLink } from '../data/siteData';
 import { normalisePhone } from '../lib/validation';
@@ -96,6 +97,7 @@ export default function ContactForm() {
                 );
               })}
             </div>
+            <p className="contact-privacy field-hint">We use these details to respond to your message. Read our <Link href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>. For a student under 18, a parent or lawful guardian should submit using their own contact details.</p>
             {sendError && <p className="field-error" role="alert">{sendError} <a href={mailLink}>Email the academy</a></p>}
             <div className="form-foot">
               <p className="form-note">Your message will be emailed directly to {ACADEMY.email}.</p>

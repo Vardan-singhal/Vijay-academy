@@ -7,7 +7,7 @@ import { POST } from '../app/api/enquiries/route';
 import { ACADEMY, COURSE_OPTIONS } from '../data/siteData';
 
 const contact = { type: 'contact', name: 'Aarav Sharma', email: 'aarav@example.com', phone: '9872975579', message: 'Please share batch details.' };
-const admission = { type: 'admission', name: 'Aarav Sharma', phone: '9872975579', course: COURSE_OPTIONS[0], message: 'Interested in evening classes.' };
+const admission = { type: 'admission', name: 'Aarav Sharma', phone: '9872975579', course: COURSE_OPTIONS[0], message: 'Interested in evening classes.', privacyConsent: true, adultDeclaration: true };
 const request = (body, headers = {}) => new Request('http://localhost/api/enquiries', {
   method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body),
 });
@@ -58,6 +58,12 @@ describe('server-side enquiry email', () => {
   for (const [name, body] of [
     ['invalid email', { ...contact, email: 'not-an-email' }],
     ['invalid mobile', { ...admission, phone: '5123456789' }],
+    ['missing privacy consent', { ...admission, privacyConsent: undefined }],
+    ['unchecked privacy consent', { ...admission, privacyConsent: false }],
+    ['string privacy consent', { ...admission, privacyConsent: 'true' }],
+    ['missing adult declaration', { ...admission, adultDeclaration: undefined }],
+    ['unchecked adult declaration', { ...admission, adultDeclaration: false }],
+    ['string adult declaration', { ...admission, adultDeclaration: 'true' }],
     ['unpublished course', { ...admission, course: 'Unknown course' }],
     ['empty contact message', { ...contact, message: '  ' }],
     ['oversized field', { ...contact, message: 'x'.repeat(2001) }],

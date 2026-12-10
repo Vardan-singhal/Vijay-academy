@@ -4,6 +4,7 @@ import CopyrightYear from './CopyrightYear';
 import SocialLinks from './SocialLinks';
 import { ACADEMY, FOOTER_WINGS, NAV_ITEMS, ROUTES, mailLink, telLink } from '../data/siteData';
 import { programmeLink } from '../lib/links';
+import { LEGAL_META, LEGAL_ROUTES } from '../data/legalPages';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -39,6 +40,9 @@ export default function Footer() {
               <li>
                 <Link href={ROUTES.admissions}>Admission Enquiry</Link>
               </li>
+              {Object.entries(LEGAL_ROUTES).map(([kind, route]) => (
+                <li key={kind}><Link href={route}>{LEGAL_META[kind].title}</Link></li>
+              ))}
             </ul>
           </nav>
 

@@ -12,6 +12,8 @@ function canonicalMarkup(html, normalizeURLs = true) {
   document.querySelector('.campus-card')?.remove();
   document.querySelector('.contact-grid > .enquire-form-card')?.remove();
   document.querySelector('#enquiry-form .form-note')?.remove();
+  // Requested privacy/adult acknowledgements are verified in the form tests.
+  document.querySelector('#enquiry-form .enquiry-consent')?.remove();
   for (const form of document.querySelectorAll('form[aria-busy]')) form.removeAttribute('aria-busy');
   for (const email of document.querySelectorAll('a[href^="mailto:"]')) {
     const addedRow = email.closest('.contact-whatsapp, .aside-item');

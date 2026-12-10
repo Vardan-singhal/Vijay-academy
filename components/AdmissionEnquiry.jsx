@@ -1,13 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useQueryParams } from '../lib/useQueryParams';
 import { AlertCircle, ArrowRight, Check, Clock, Info, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { ACADEMY, COURSES, COURSE_OPTIONS, mailLink, telLink, whatsappLink } from '../data/siteData';
 import { normalisePhone, validateEnquiry } from '../lib/validation';
 import { submitEnquiry } from '../lib/submitEnquiry';
 
-const EMPTY_FORM = { name: '', phone: '', course: '', message: '' };
+const EMPTY_FORM = { name: '', phone: '', course: '', message: '', privacyConsent: false, adultDeclaration: false };
 
 /**
  * Admission enquiry form with the academy's direct contact details beside it.
@@ -33,6 +34,8 @@ export default function AdmissionEnquiry() {
   const nameRef = useRef(null);
   const phoneRef = useRef(null);
   const courseRef = useRef(null);
+  const privacyRef = useRef(null);
+  const adultRef = useRef(null);
 
   // Arriving from a course: preselect the class and prefill the message.
   useEffect(() => {
@@ -73,6 +76,11 @@ export default function AdmissionEnquiry() {
       courseRef.current?.focus();
       return;
     }
+    if (found.privacyConsent || found.adultDeclaration) {
+      (found.privacyConsent ? privacyRef : adultRef).current?.focus();
+      return;
+    }
+    if (Object.keys(found).length) return;
 
     submitting.current = true;
     setSending(true);
@@ -84,7 +92,7 @@ export default function AdmissionEnquiry() {
       setSendError(error.message);
       if (error.fields) {
         setErrors(error.fields);
-        const refs = { name: nameRef, phone: phoneRef, course: courseRef };
+        const refs = { name: nameRef, phone: phoneRef, course: courseRef, privacyConsent: privacyRef, adultDeclaration: adultRef };
         window.setTimeout(() => refs[Object.keys(error.fields)[0]]?.current?.focus(), 0);
       }
     } finally {
@@ -337,6 +345,29 @@ export default function AdmissionEnquiry() {
                     </div>
                   </div>
 
+                  <div className="enquiry-consent">
+                    <p className="field-hint" id="adult-enquiry-hint">Under 18? Please ask your parent or lawful guardian to submit using their own contact number. These declarations do not verify parental identity.</p>
+                    <div>
+                      <label className="consent-label" htmlFor="privacy-consent">
+                        <input id="privacy-consent" ref={privacyRef} type="checkbox" name="privacyConsent" required disabled={sending}
+                          checked={form.privacyConsent} aria-invalid={Boolean(errors.privacyConsent)}
+                          aria-describedby={errors.privacyConsent ? 'privacy-consent-error' : undefined}
+                          onChange={(event) => updateField('privacyConsent', event.target.checked)} />
+                        <span>I acknowledge that my information will be used by Vijay Academy to respond to my enquiry and provide admission-related information. I have read and understood the <Link href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>.</span>
+                      </label>
+                      {errors.privacyConsent && <p id="privacy-consent-error" className="field-error" role="alert">{errors.privacyConsent}</p>}
+                    </div>
+                    <div>
+                      <label className="consent-label" htmlFor="adult-declaration">
+                        <input id="adult-declaration" ref={adultRef} type="checkbox" name="adultDeclaration" required disabled={sending}
+                          checked={form.adultDeclaration} aria-invalid={Boolean(errors.adultDeclaration)}
+                          aria-describedby={`adult-enquiry-hint${errors.adultDeclaration ? ' adult-declaration-error' : ''}`}
+                          onChange={(event) => updateField('adultDeclaration', event.target.checked)} />
+                        <span>I am 18 or older and am either the student making this enquiry or the student’s parent or lawful guardian. For a child’s enquiry, I authorise use of their details for this purpose and have provided my own contact number.</span>
+                      </label>
+                      {errors.adultDeclaration && <p id="adult-declaration-error" className="field-error" role="alert">{errors.adultDeclaration}</p>}
+                    </div>
+                  </div>
                   {sendError && <p className="field-error" role="alert">{sendError} <a href={mailLink}>Email the academy</a></p>}
                   <div className="form-foot">
                     <p className="form-note">
